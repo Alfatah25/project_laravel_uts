@@ -13,6 +13,16 @@ return new class extends Migration
     {
         Schema::create('mahasiswas', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('prodi_id')->constrained('prodis')->onDelete('cascade');
+            $table->string('nim', 20)->unique();
+            $table->string('nama_lengkap', 100);
+            $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
+            $table->string('tempat_lahir', 50);
+            $table->date('tanggal_lahir');
+            $table->text('alamat');
+            $table->string('no_hp', 15);
+            $table->string('email', 100)->unique();
+            $table->year('angkatan');
             $table->timestamps();
         });
     }
