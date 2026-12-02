@@ -7,59 +7,53 @@ use Illuminate\Http\Request;
 
 class ProdiController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $prodis = Prodi::latest()->get();
+        return view('prodi.index', compact('prodis'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('prodi.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'kode_prodi' => 'required|unique:prodis,kode_prodi|max:10',
+            'nama_prodi' => 'required|max:100',
+            'fakultas'   => 'required|max:100',
+            'jenjang'    => 'required|in:D3,S1,S2',
+            'akreditasi' => 'required|max:20',
+        ]);
+
+        Prodi::create($validated);
+        return redirect()->route('prodi.index')->with('success', 'Data Prodi berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Prodi $prodi)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Prodi $prodi)
     {
-        //
+        return view('prodi.edit', compact('prodi'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Prodi $prodi)
     {
-        //
+        $validated = $request->validate([
+            'kode_prodi' => 'required|max:10|unique:prodis,kode_prodi,' . $prodi->id,
+            'nama_prodi' => 'required|max:100',
+            'fakultas'   => 'required|max:100',
+            'jenjang'    => 'required|in:D3,S1,S2',
+            'akreditasi' => 'required|max:20',
+        ]);
+
+        $prodi->update($validated);
+        return redirect()->route('prodi.index')->with('success', 'Data Prodi berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Prodi $prodi)
     {
-        //
+        $prodi->delete();
+        return redirect()->route('prodi.index')->with('success', 'Data Prodi berhasil dihapus.');
     }
 }
