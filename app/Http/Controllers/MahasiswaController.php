@@ -8,10 +8,27 @@ use Illuminate\Http\Request;
 
 class MahasiswaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $mahasiswas = Mahasiswa::with('prodi')->latest()->get();
-        return view('mahasiswa.index', compact('mahasiswas'));
+        $keyword = $request->get('keyword');
+        $prodi_id = $request->get('prodi_id');
+        $prodis = Prodi::all();
+
+        $query = Mahasiswa::with('prodi');
+
+        if (!empty($keyword)) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama_lengkap', 'LIKE', "%$keyword%")
+                  ->orWhere('nim', 'LIKE', "%$keyword%");
+            });
+        }
+
+        if (!empty($prodi_id)) {
+            $query->where('prodi_id', $prodi_id);
+        }
+
+        $mahasiswas = $query->orderBy('id', 'desc')->paginate(5)->withQueryString();
+        return view('mahasiswa.index', compact('mahasiswas', 'prodis', 'keyword', 'prodi_id'));
     }
 
     public function create()
@@ -67,6 +84,26 @@ class MahasiswaController extends Controller
     public function destroy(Mahasiswa $mahasiswa)
     {
         $mahasiswa->delete();
-        return redirect()->route('mahasiswa.index')->with('success', 'Data Mahasiswa berhasil dihapus.');
+        return redirect()->route('mahasiswa.index')->with('success', 'Data dipindahkan ke Trash.');
+    }
+
+    public function trash()
+    {
+        $mahasiswas = Mahasiswa::with('prodi')->onlyTrashed()->paginate(5);
+        return view('mahasiswa.trash', compact('mahasiswas'));
+    }
+
+    public function restore($id)
+    {
+        $mahasiswa = Mahasiswa::withTrashed()->findOrFail($id);
+        $mahasiswa->restore();
+        return redirect()->route('mahasiswa.index')->with('success', 'Data Mahasiswa berhasil dipulihkan!');
+    }
+
+    public function forceDelete($id)
+    {
+        $mahasiswa = Mahasiswa::onlyTrashed()->findOrFail($id);
+        $mahasiswa->forceDelete();
+        return redirect()->route('mahasiswa.trash')->with('success', 'Data Mahasiswa dihapus permanen.');
     }
 }

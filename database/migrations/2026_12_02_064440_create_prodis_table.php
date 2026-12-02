@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('prodis', function (Blueprint $table) {
             $table->id();
+            $table->string('kode_prodi', 10)->unique();
+            $table->string('nama_prodi', 100);
+            $table->string('fakultas', 100);
+            $table->enum('jenjang', ['D3', 'S1', 'S2']);
+            $table->string('akreditasi', 20);
             $table->timestamps();
         });
     }
