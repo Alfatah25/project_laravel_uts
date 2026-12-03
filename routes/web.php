@@ -1,16 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProdiController;
-use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\BioskopController;
+use App\Http\Controllers\FilmController;
 
 Route::get('/', function () {
-    return redirect()->route('mahasiswa.index');
+    return redirect()->route('film.index');
 });
 
-Route::get('mahasiswa/trash', [MahasiswaController::class, 'trash'])->name('mahasiswa.trash');
-Route::get('mahasiswa/{id}/restore', [MahasiswaController::class, 'restore'])->name('mahasiswa.restore');
-Route::delete('mahasiswa/{id}/force-delete', [MahasiswaController::class, 'forceDelete'])->name('mahasiswa.forceDelete');
+Route::get('film/trash', [FilmController::class, 'trash'])->name('film.trash');
+Route::get('film/{id}/restore', [FilmController::class, 'restore'])->name('film.restore');
+Route::delete('film/{id}/force-delete', [FilmController::class, 'forceDelete'])->name('film.forceDelete');
 
-Route::resource('prodi', ProdiController::class);
-Route::resource('mahasiswa', MahasiswaController::class);
+Route::resource('bioskop', BioskopController::class);
+Route::resource('film', FilmController::class);

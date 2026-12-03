@@ -7,59 +7,53 @@ use Illuminate\Http\Request;
 
 class BioskopController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $bioskops = Bioskop::orderBy('id', 'desc')->get();
+        return view('bioskop.index', compact('bioskops'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('bioskop.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'kode_bioskop'  => 'required|unique:bioskops,kode_bioskop|max:15',
+            'nama_bioskop'  => 'required|max:100',
+            'lokasi_mall'   => 'required|max:100',
+            'kota'          => 'required|max:50',
+            'jumlah_studio' => 'required|integer|min:1',
+        ]);
+
+        Bioskop::create($validated);
+        return redirect()->route('bioskop.index')->with('success', 'Data Bioskop berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Bioskop $bioskop)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Bioskop $bioskop)
     {
-        //
+        return view('bioskop.edit', compact('bioskop'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Bioskop $bioskop)
     {
-        //
+        $validated = $request->validate([
+            'kode_bioskop'  => 'required|max:15|unique:bioskops,kode_bioskop,' . $bioskop->id,
+            'nama_bioskop'  => 'required|max:100',
+            'lokasi_mall'   => 'required|max:100',
+            'kota'          => 'required|max:50',
+            'jumlah_studio' => 'required|integer|min:1',
+        ]);
+
+        $bioskop->update($validated);
+        return redirect()->route('bioskop.index')->with('success', 'Data Bioskop berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Bioskop $bioskop)
     {
-        //
+        $bioskop->delete();
+        return redirect()->route('bioskop.index')->with('success', 'Data Bioskop berhasil dihapus.');
     }
 }
